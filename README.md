@@ -1,6 +1,6 @@
 # FeedbackKit
 
-A beautiful, interactive feedback system for iOS apps built with SwiftUI. FeedbackKit provides an elegant way to collect user feedback through reactions and text input, with both full-screen modal and notification-style presentations.
+A beautiful, interactive feedback system for iOS apps built with SwiftUI. FeedbackKit provides an elegant way to collect user feedback through reactions and text input, with both full-screen modal and toast-style presentations using a fluent builder API.
 
 <!--<div align="center">-->
 <!--  <img src="demo.gif" alt="FeedbackKit Demo" width="300">-->
@@ -8,13 +8,14 @@ A beautiful, interactive feedback system for iOS apps built with SwiftUI. Feedba
 
 ## Features
 
-- 🎯 **Dual Presentation Modes**: Full-screen modal or notification-style feedback collection
+- 🎯 **Dual Presentation Modes**: Full-screen modal or toast-style feedback collection
 - 🎨 **Customizable Header**: Beautiful gradient or custom header backgrounds
 - 📱 **Interactive Reactions**: Multi-select emoji reactions with haptic feedback
 - ✍️ **Text Feedback**: Optional text input for detailed feedback
 - 🎭 **Smooth Animations**: Fluid transitions and matched geometry effects
 - 📱 **Keyboard Aware**: Automatic keyboard handling and scroll adjustments
-- 🎪 **Notification Flow**: Expandable notification that transforms into full feedback view
+- 🎪 **Toast Flow**: Expandable toast notification that transforms into full feedback view
+- 🏗️ **Builder Pattern**: Fluent API for easy configuration and customization
 - 🏗️ **SwiftUI Native**: Built entirely with SwiftUI for modern iOS development
 - 📦 **Swift Package**: Easy to integrate into any iOS project
 
@@ -45,8 +46,8 @@ struct ContentView: View {
     var body: some View {
         Button("Show Feedback") {
             FeedbackService.showFeedback(
-                configuration: FeedbackViewConfiguration(
-                    headerBeackground: {
+                configuration: FeedbackViewConfigurationBuilder()
+                    .headerBackground {
                         LinearGradient(
                             colors: [.purple, .clear],
                             startPoint: .top,
@@ -54,7 +55,6 @@ struct ContentView: View {
                         )
                         .frame(height: 278)
                     }
-                )
             ) { feedbackData in
                 // Handle the feedback
                 if let feedback = feedbackData {
@@ -67,7 +67,7 @@ struct ContentView: View {
 }
 ```
 
-### Notification-Style Feedback
+### Toast-Style Feedback
 
 ```swift
 import SwiftUI
@@ -75,10 +75,11 @@ import FeedbackKit
 
 struct ContentView: View {
     var body: some View {
-        Button("Show Feedback Notification") {
-            FeedbackService.showNotification(
-                configuration: FeedbackViewConfiguration(
-                    headerBeackground: {
+        Button("Show Feedback Toast") {
+            FeedbackService.showToast(
+                configuration: FeedbackViewConfigurationBuilder()
+                    .toastTitle("How was your experience?")
+                    .headerBackground {
                         LinearGradient(
                             colors: [.blue, .clear],
                             startPoint: .top,
@@ -86,7 +87,6 @@ struct ContentView: View {
                         )
                         .frame(height: 278)
                     }
-                )
             ) { feedbackData in
                 // Handle the feedback
                 if let feedback = feedbackData {
@@ -107,7 +107,7 @@ The simplest way to show feedback collection:
 
 ```swift
 FeedbackService.showFeedback(
-    configuration: FeedbackViewConfiguration()
+    configuration: FeedbackViewConfigurationBuilder()
 ) { feedbackData in
     // Handle feedback submission
     if let feedback = feedbackData {
@@ -125,8 +125,8 @@ Customize the header with your own design:
 
 ```swift
 FeedbackService.showFeedback(
-    configuration: FeedbackViewConfiguration(
-        headerBeackground: {
+    configuration: FeedbackViewConfigurationBuilder()
+        .headerBackground {
             ZStack {
                 LinearGradient(
                     colors: [.orange, .red, .clear],
@@ -140,20 +140,21 @@ FeedbackService.showFeedback(
             }
             .frame(height: 300)
         }
-    )
 ) { feedbackData in
     // Handle feedback
 }
 ```
 
-### Notification-Style Feedback
+### Toast-Style Feedback
 
-Show a compact notification that expands to full feedback:
+Show a compact toast notification that expands to full feedback:
 
 ```swift
-FeedbackService.showNotification(
-    configuration: FeedbackViewConfiguration(
-        headerBeackground: {
+FeedbackService.showToast(
+    configuration: FeedbackViewConfigurationBuilder()
+        .toastTitle("How was your experience?")
+        .reactionsTitle("Rate your experience")
+        .headerBackground {
             LinearGradient(
                 colors: [.green, .clear],
                 startPoint: .top,
@@ -161,7 +162,6 @@ FeedbackService.showNotification(
             )
             .frame(height: 200)
         }
-    )
 ) { feedbackData in
     // Handle feedback
 }
@@ -187,8 +187,8 @@ struct FeedbackDemo: View {
             }
             .buttonStyle(.borderedProminent)
             
-            Button("Show Notification Feedback") {
-                showNotificationFeedback()
+            Button("Show Toast Feedback") {
+                showToastFeedback()
             }
             .buttonStyle(.bordered)
         }
@@ -197,8 +197,9 @@ struct FeedbackDemo: View {
     
     private func showFullScreenFeedback() {
         FeedbackService.showFeedback(
-            configuration: FeedbackViewConfiguration(
-                headerBeackground: {
+            configuration: FeedbackViewConfigurationBuilder()
+                .reactionsTitle("How do you feel about this feature?")
+                .headerBackground {
                     ZStack {
                         LinearGradient(
                             colors: [.purple, .blue, .clear],
@@ -217,16 +218,17 @@ struct FeedbackDemo: View {
                     }
                     .frame(height: 300)
                 }
-            )
         ) { feedbackData in
             handleFeedback(feedbackData)
         }
     }
     
-    private func showNotificationFeedback() {
-        FeedbackService.showNotification(
-            configuration: FeedbackViewConfiguration(
-                headerBeackground: {
+    private func showToastFeedback() {
+        FeedbackService.showToast(
+            configuration: FeedbackViewConfigurationBuilder()
+                .toastTitle("How was your experience?")
+                .reactionsTitle("Rate your experience")
+                .headerBackground {
                     LinearGradient(
                         colors: [.orange, .yellow, .clear],
                         startPoint: .top,
@@ -234,7 +236,6 @@ struct FeedbackDemo: View {
                     )
                     .frame(height: 250)
                 }
-            )
         ) { feedbackData in
             handleFeedback(feedbackData)
         }
@@ -269,30 +270,51 @@ The main service class for showing feedback interfaces.
 Shows a full-screen feedback modal.
 
 - **Parameters**:
-  - `configuration`: Configuration object with header background
+  - `configuration`: A builder object that configures the feedback interface appearance and behavior
   - `completion`: Callback that receives the feedback data or nil if dismissed
 - **Generic Parameter**: `Header` - The type of view for the header background
 
-##### `showNotification<Header: View>(configuration:completion:)`
+##### `showToast<Header: View>(configuration:completion:)`
 
-Shows a notification-style feedback that expands to full-screen.
+Shows a toast-style notification that expands to full-screen feedback.
 
 - **Parameters**:
-  - `configuration`: Configuration object with header background
+  - `configuration`: A builder object that configures the feedback interface appearance and behavior
   - `completion`: Callback that receives the feedback data or nil if dismissed
 - **Generic Parameter**: `Header` - The type of view for the header background
 
-### FeedbackViewConfiguration
+### FeedbackViewConfigurationBuilder
 
-Configuration object for customizing the feedback interface.
+Builder class for configuring the appearance and behavior of feedback interfaces.
 
-#### Initializer
+#### Methods
 
-##### `init(headerBeackground:)`
+##### `init(headerBackground:)`
 
-Creates a new configuration with an optional header background.
+Creates a new builder instance with default configuration values.
 
-- **Parameter**: `headerBeackground` - A closure returning the header view (defaults to `EmptyView()`)
+- **Parameter**: `headerBackground` - A closure that returns the header background view (defaults to `EmptyView()`)
+
+##### `headerBackground(_:)`
+
+Sets the header background view for the feedback interface.
+
+- **Parameter**: `headerBackground` - A closure that returns a SwiftUI view to be used as the header background
+- **Returns**: The builder instance for method chaining
+
+##### `reactionsTitle(_:)`
+
+Sets the title text displayed above the reactions picker.
+
+- **Parameter**: `reactionsTitle` - The title text to display above the emoji reactions section
+- **Returns**: The builder instance for method chaining
+
+##### `toastTitle(_:)`
+
+Sets the title text displayed in the toast notification.
+
+- **Parameter**: `toastTitle` - The title text to display in the compact toast notification
+- **Returns**: The builder instance for method chaining
 
 ### FeedbackData
 
@@ -312,12 +334,12 @@ Data structure containing the collected feedback.
 - **Submission**: "Send feedback" button is enabled when reactions or text are provided
 - **Dismissal**: Tap the X button or background to dismiss
 
-### Notification Mode
+### Toast Mode
 
-- **Initial State**: Compact notification at bottom of screen
+- **Initial State**: Compact toast notification at bottom of screen
 - **Expansion**: Tap to expand into full feedback interface
 - **Animation**: Smooth matched geometry transition between states
-- **Dismissal**: Tap X on notification or dismiss the full interface
+- **Dismissal**: Tap X on toast or dismiss the full interface
 
 ### Reactions
 
@@ -340,8 +362,8 @@ Users can select multiple reactions, and haptic feedback is provided for selecti
 The header background is fully customizable using SwiftUI views:
 
 ```swift
-FeedbackViewConfiguration(
-    headerBeackground: {
+FeedbackViewConfigurationBuilder()
+    .headerBackground {
         // Any SwiftUI view
         ZStack {
             LinearGradient(colors: [.blue, .purple], startPoint: .top, endPoint: .bottom)
@@ -352,7 +374,19 @@ FeedbackViewConfiguration(
         }
         .frame(height: 300)
     }
-)
+```
+
+### Custom Titles
+
+You can customize the titles for both the reactions section and toast notification:
+
+```swift
+FeedbackViewConfigurationBuilder()
+    .reactionsTitle("How do you feel about this feature?")
+    .toastTitle("Share your thoughts")
+    .headerBackground {
+        // Your custom header
+    }
 ```
 
 ### Styling

@@ -50,7 +50,7 @@ struct FeedbackCardView<Header: View>: View {
     
     var body: some View {
         ZStack(alignment: .top) {
-            viewModel.configuration.headerBeackground()
+            viewModel.configuration.headerBackground()
                 .offset(y: min(0, -scrollOffsetY))
             ZStack(alignment: .topTrailing) {
                 ScrollViewReader { proxy in
@@ -172,7 +172,7 @@ extension FeedbackCardView {
     @ViewBuilder
     private func makeReactionsSection(reactionsPickerViewModel: ReactionsPickerViewModel) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("How do you feel about your chat with Skye?")
+            Text(viewModel.configuration.reactionsTitle ?? "How do you feel about your experience?")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -238,7 +238,7 @@ private extension FeedbackCardView {
 }
 
 #Preview {
-    let viewModel = FeedbackViewModel(configuration: .init(headerBeackground: {
+    let viewModel = FeedbackViewModel(configuration: .init(headerBackground: {
         LinearGradient(colors: [.purple, .clear], startPoint: .top, endPoint: .bottom)
             .frame(height: 278)
     }), completionHandler: { _ in })

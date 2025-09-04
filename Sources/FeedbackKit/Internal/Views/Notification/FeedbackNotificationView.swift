@@ -81,7 +81,7 @@ struct FeedbackNotificationView<Header: View>: View {
                         HStack(spacing: 12) {
                             Image(.feedbackIcon)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("How do you feel about your last chat with Skye?")
+                                Text(feedbackViewModel.configuration.toastTitle ?? "How do you feel about your last experience?")
                                     .font(.body.bold())
                                     .foregroundStyle(Color.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -126,7 +126,7 @@ struct FeedbackNotificationView<Header: View>: View {
     ZStack(alignment: .top) {
         Color.cyan.edgesIgnoringSafeArea(.all)
         Button("Hello", action: {})
-        FeedbackNotificationView(viewModel: .init(feedbackViewModel: .init(configuration: .init(headerBeackground: {
+        FeedbackNotificationView(viewModel: .init(feedbackViewModel: .init(configuration: .init(headerBackground: {
             LinearGradient(colors: [.purple, .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 278)
         }), completionHandler: { _ in })))
